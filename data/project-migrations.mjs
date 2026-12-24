@@ -1,5 +1,11 @@
 // Apply reviewed corrections only to the original revisions; owner edits take priority.
 const corrections = {
+  "e7457be4-7dbb-4be9-9502-3e46efe1b00c": {
+    "updatedAt": "2026-12-24T07:18:39.608Z",
+    "changes": {
+      "title": "Двокімнатна квартира, вул. Подільська, 58"
+    }
+  },
   "5d79491a-d258-4129-bc94-b6426d34beff": {
     "updatedAt": "2026-11-19T11:32:14.303Z",
     "changes": {
