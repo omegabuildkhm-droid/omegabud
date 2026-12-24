@@ -1,11 +1,14 @@
-import {serviceIds,objectTypeLabels,workTypeLabels,normalizeProject,projectWorkTypes} from '../../assets/catalog.js';
+import {MAX_PROJECT_PHOTOS,serviceIds,objectTypeLabels,workTypeLabels,normalizeProject,projectWorkTypes} from '../../assets/catalog.js';
 export {serviceIds};
 export const eventTypes=['page_view','service_impression','service_click','phone_click','email_click','cta_click','lead_submit'];
 export const text=(value,max=300)=>typeof value==='string'?value.trim().slice(0,max):'';
 export function validPhone(value){const digits=value.replace(/\D/g,'');return /^0\d{9}$/.test(digits)||/^380\d{9}$/.test(digits)||(/^\+[\d ()-]+$/.test(value)&&/^[1-9]\d{7,14}$/.test(digits));}
 export function validMedia(value){return /^\/\.netlify\/functions\/site-api\?action=media&id=[a-f0-9-]{36}\.(jpg|png|webp)$/.test(value);}
+export class ProjectPhotoLimitError extends Error {}
 export function projectInput(data,labels=workTypeLabels){
- const title=text(data.title,120),classified=normalizeProject(data,labels),photos=Array.isArray(data.photos)?data.photos.filter(validMedia).slice(0,12):[];
+ const photos=Array.isArray(data.photos)?data.photos.filter(validMedia):[];
+ if(photos.length>MAX_PROJECT_PHOTOS)throw new ProjectPhotoLimitError(`В одному об’єкті можна додати до ${MAX_PROJECT_PHOTOS} фото.`);
+ const title=text(data.title,120),classified=normalizeProject(data,labels);
  if(!title||classified.objectType==='unspecified'&&!projectWorkTypes(classified,labels).length)throw new Error('Вкажіть назву, тип об’єкта або виконані роботи.');
  if(data.objectType&&!Object.hasOwn(objectTypeLabels,data.objectType))throw new Error('Вкажіть коректний тип об’єкта.');
  if(Array.isArray(data.workTypes)&&data.workTypes.some(id=>!Object.hasOwn(labels,id)))throw new Error('Вкажіть коректні види робіт.');

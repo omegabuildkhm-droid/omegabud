@@ -130,8 +130,59 @@ const corrections = {
     }
   }
 };
+const heatingUpdate = {
+  "updatedAt": "2026-12-24T10:44:02.336Z",
+  "changes": {
+    "description": "У приватному будинку в мікрорайоні Дендропарковий виконали мурування стін із керамоблоку й цегли. Окреме приміщення звели з газоблоку. Внутрішні стіни оштукатурили машинним способом і підготували до наступного етапу оздоблення.\n\nУклали труби водяної теплої підлоги спіраллю та підвели контури до колектора. У галереї видно укладання труб у приміщеннях і колекторну шафу на етапі монтажу.",
+    "summary": "Мурування стін, машинна штукатурка та монтаж водяної теплої підлоги. У галереї — кладка, штукатурення, укладання труб і колекторна шафа.",
+    "workTypes": [
+      "muruvalni-roboty",
+      "mashynna-shtukaturka",
+      "santekhnichni-roboty"
+    ],
+    "photoWorkTypes": {
+      "/.netlify/functions/site-api?action=media&id=76c68f8e-2683-4b46-b210-01b9195738c7.jpg": [
+        "muruvalni-roboty"
+      ],
+      "/.netlify/functions/site-api?action=media&id=df9f62b1-278f-463c-843c-746122b4fa9e.jpg": [
+        "muruvalni-roboty"
+      ],
+      "/.netlify/functions/site-api?action=media&id=9dfc9374-a98b-47f6-a8af-874be3949c7a.jpg": [],
+      "/.netlify/functions/site-api?action=media&id=67a8d60c-c85d-409b-93e1-1842fa8a58d4.jpg": [
+        "mashynna-shtukaturka"
+      ],
+      "/.netlify/functions/site-api?action=media&id=3371c726-8873-45ed-b42c-510e482a1f5b.jpg": [
+        "mashynna-shtukaturka"
+      ],
+      "/.netlify/functions/site-api?action=media&id=1b7f740f-a7b7-4fa2-9530-6e5bf41bed74.jpg": [
+        "mashynna-shtukaturka"
+      ],
+      "/.netlify/functions/site-api?action=media&id=da767ab7-db38-4dac-a780-04fd1b678f75.jpg": [
+        "mashynna-shtukaturka"
+      ],
+      "/.netlify/functions/site-api?action=media&id=9daf13a2-4dff-4f3d-b528-03bacd61e6ff.jpg": [
+        "mashynna-shtukaturka"
+      ],
+      "/.netlify/functions/site-api?action=media&id=d5bba193-2dfe-4213-a1a8-00ace49a8abf.jpg": [
+        "muruvalni-roboty"
+      ],
+      "/.netlify/functions/site-api?action=media&id=84709f53-f223-4270-b1c7-f6d61954ae3e.jpg": [
+        "santekhnichni-roboty"
+      ],
+      "/.netlify/functions/site-api?action=media&id=052d553f-1786-4b70-a620-568907bcf425.jpg": [
+        "santekhnichni-roboty"
+      ],
+      "/.netlify/functions/site-api?action=media&id=ded8c6f3-85dc-4250-a41c-8ea39202b0ea.jpg": [
+        "santekhnichni-roboty"
+      ]
+    }
+  }
+};
+
 export function withPortfolioDetails(project) {
  if (!project) return project;
- const correction=corrections[project.id];
+ const correction=project.id==='6c59e9eb-23fb-4b84-9b17-9ed5a93b6687'&&project.updatedAt===heatingUpdate.updatedAt
+  ?heatingUpdate
+  :corrections[project.id];
  return correction?.updatedAt===project.updatedAt ? {...project,...correction.changes} : project;
 }

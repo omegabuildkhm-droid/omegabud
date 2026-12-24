@@ -5,7 +5,7 @@ import {normalizeProject} from '../../assets/catalog.js';
 import {withPortfolioDetails} from '../../data/project-migrations.mjs';
 import {withPortfolioDescription} from '../../data/project-descriptions.mjs';
 import {MAX_PLAN_BYTES,quoteInput,validatePlans,LeadValidationError} from './lead-files.mjs';
-import {serviceIds,text,validPhone,projectInput,settingsInput,cleanEvent,eventInput,summarize} from './core.mjs';
+import {serviceIds,text,validPhone,projectInput,ProjectPhotoLimitError,settingsInput,cleanEvent,eventInput,summarize} from './core.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const fail=(message,status=400)=>json({error:message},status);
 export function makeHandler({getStore,authorize,notifications}){return async function handler(req){
@@ -88,7 +88,7 @@ export function makeHandler({getStore,authorize,notifications}){return async fun
    const labels=await workLabels();const {blobs}=await store.list({prefix:'projects/'});return json({projects:(await Promise.all(blobs.map(x=>store.get(x.key,{type:'json'})))).filter(Boolean).map(project=>normalizeProject(withPortfolioDetails(withPortfolioDescription(project)),labels)),works:await works(),notificationStatus:notifications?.status||{email:false,telegram:false},settings:await readSettings()});
   }
   if(action==='project'&&req.method==='POST'){
-   const raw=await req.text();if(raw.length>12000)return fail('Запит завеликий.',413);const d=JSON.parse(raw);const id=/^[a-f0-9-]{36}$/.test(d.id||'')?d.id:randomUUID();const previous=withPortfolioDetails(withPortfolioDescription(await store.get('projects/'+id,{type:'json'})));const project={...projectInput({...previous,...d},await workLabels()),id};await store.setJSON('projects/'+id,project);return json({project});
+   const raw=await req.text();if(raw.length>128*1024)return fail('Запит завеликий.',413);const d=JSON.parse(raw);const id=/^[a-f0-9-]{36}$/.test(d.id||'')?d.id:randomUUID();const previous=withPortfolioDetails(withPortfolioDescription(await store.get('projects/'+id,{type:'json'})));const project={...projectInput({...previous,...d},await workLabels()),id};await store.setJSON('projects/'+id,project);return json({project});
   }
   if(action==='settings'&&req.method==='POST'){
    const raw=await req.text();if(raw.length>5000)return fail('Запит завеликий.',413);const settings=settingsInput(JSON.parse(raw));await store.setJSON('settings',settings);return json({settings});
@@ -119,6 +119,6 @@ export function makeHandler({getStore,authorize,notifications}){return async fun
    return json({summary:summarize(gathered),days,limited});
   }
   return fail('Дію не знайдено.',404);
- }catch(error){console.error('Site API error:',error.name);if(error instanceof LeadValidationError)return fail(error.message);if(error instanceof SyntaxError)return fail('Некоректний запит.');if(error.message.startsWith('Вкажіть')||error.message.startsWith('Для публікації')||error.message==='Недопустима подія.')return fail(error.message);return fail('Сервіс тимчасово недоступний. Спробуйте ще раз або зателефонуйте.',503);}
+ }catch(error){console.error('Site API error:',error.name);if(error instanceof LeadValidationError||error instanceof ProjectPhotoLimitError)return fail(error.message);if(error instanceof SyntaxError)return fail('Некоректний запит.');if(error.message.startsWith('Вкажіть')||error.message.startsWith('Для публікації')||error.message==='Недопустима подія.')return fail(error.message);return fail('Сервіс тимчасово недоступний. Спробуйте ще раз або зателефонуйте.',503);}
 };}
 
