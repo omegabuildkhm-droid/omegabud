@@ -1,5 +1,39 @@
 // Apply reviewed corrections only to the original revisions; owner edits take priority.
 const corrections = {
+  "6c00a862-5f99-40c9-b7b4-c9db7fdd0d6c": {
+    "updatedAt": "2026-12-24T11:01:26.751Z",
+    "changes": {
+      "title": "Конференц-зал — ремонт під ключ",
+      "description": "Виконали комплексний ремонт конференц-залу під ключ. Підготували поверхні до фінішного оздоблення: оштукатурили й зашпаклювали стіни, виконали фарбування. На окремих ділянках нанесли декоративну шпаклівку та встановили декоративні панелі.\n\nУклали плитку, змонтували рейкові й натяжні стелі та виконали монтаж гіпсокартонних конструкцій. У галереї видно готове приміщення, кольорові рейки на стелі, стінові панелі та фактурне оздоблення.",
+      "summary": "Комплексний ремонт конференц-залу: оздоблення стін, укладання плитки, монтаж рейкових і натяжних стель та гіпсокартонних конструкцій.",
+      "workTypes": [
+        "mashynna-shtukaturka",
+        "maliarni-roboty",
+        "plytkovi-roboty",
+        "hipsokartonni-roboty",
+        "natiazhni-steli"
+      ],
+      "photoWorkTypes": {
+        "/.netlify/functions/site-api?action=media&id=18e56960-01ca-4a58-8bba-f1427140f337.jpg": [
+          "plytkovi-roboty"
+        ],
+        "/.netlify/functions/site-api?action=media&id=4a5b9a67-e6ea-45ba-adf4-720661ee1563.jpg": [
+          "plytkovi-roboty"
+        ],
+        "/.netlify/functions/site-api?action=media&id=fc9bbfac-7926-4a6c-b98f-d1605d052548.jpg": [
+          "plytkovi-roboty"
+        ],
+        "/.netlify/functions/site-api?action=media&id=fc497b19-74ac-4723-91cf-07b3bf7198b4.jpg": [
+          "maliarni-roboty"
+        ],
+        "/.netlify/functions/site-api?action=media&id=6afed540-d8fc-4eb0-86e9-46ac03ec9a75.jpg": [
+          "maliarni-roboty"
+        ],
+        "/.netlify/functions/site-api?action=media&id=17acb8c6-878a-43a3-a296-9fabcb6ec43d.jpg": [],
+        "/.netlify/functions/site-api?action=media&id=5b6011e3-6df8-4be0-b7d2-292f2d3236f3.jpg": []
+      }
+    }
+  },
   "e7457be4-7dbb-4be9-9502-3e46efe1b00c": {
     "updatedAt": "2026-12-24T07:18:39.608Z",
     "changes": {
