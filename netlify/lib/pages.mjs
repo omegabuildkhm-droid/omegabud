@@ -36,7 +36,10 @@ export function makePagesHandler(getStore) {
           .map(p=>({...p,photos:Object.hasOwn(workTypeLabels,service.id)?photosForWork(p,service.id):p.photos}))
           .filter(p=>p.photos.length);
         const showBankProject=service.id==='napivsukha-stiazhka'&&projects.some(p=>projectPath(p)==='/obiekty/pryvatbank/');
-        return new Response(renderService(service,services,matchingProjects,showBankProject),{headers});
+        const relatedResidentialProject=service.id==='remont-kvartyr'&&!matchingProjects.length
+          ?projects.find(project=>projectPath(project)==='/obiekty/dendroparkovyi-ozdoblennia/')
+          :null;
+        return new Response(renderService(service,services,matchingProjects,showBankProject,relatedResidentialProject),{headers});
       }
       const project=projects.find(p=>path===projectPath(p).replace(/\/$/,''));
       if(project)return new Response(renderProject(project,services,labels),{headers});

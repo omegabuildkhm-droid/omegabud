@@ -30,7 +30,8 @@ function home(services,projects=[],settings={}){
  return hero(projects,settings)+`<div class="principles"><div class="container"><span>01 <strong>Погоджений склад робіт</strong></span><span>02 <strong>Увага до деталей</strong></span><span>03 <strong>Зрозуміла послідовність</strong></span></div></div><section id="works" class="section portfolio-section"${projects.length?'':' hidden'}><div class="container"><div class="section-head"><div><p class="eyebrow">РЕАЛЬНІ ОБ’ЄКТИ</p><h2>Результат говорить<br><em>краще за обіцянки.</em></h2></div><p>Фото, задачі та деталі виконаних робіт.</p></div><div class="portfolio-selects"><label for="portfolio-object-filter">Тип об’єкта<select id="portfolio-object-filter"><option value="all">Усі об’єкти</option>${Object.entries(objectTypeLabels).map(([id,name])=>`<option value="${id}">${esc(name)}</option>`).join('')}</select></label><label for="portfolio-work-filter">Виконані роботи<select id="portfolio-work-filter"><option value="all">Усі види робіт</option>${workServices.map(({id,short:name})=>`<option value="${id}">${esc(name)}</option>`).join('')}</select></label><button type="button" class="button outline" id="portfolio-reset" hidden>Скинути фільтри</button></div><p class="portfolio-count" id="portfolio-count" role="status"></p><div class="portfolio-grid" id="portfolio-grid">${renderProjectCards(projects,Object.fromEntries(services.filter(s=>s.group==='work').map(s=>[s.id,s.short])))}</div><p id="portfolio-empty" hidden>У цьому напрямку ще немає опублікованих робіт. Перегляньте інші об’єкти.</p></div></section><section id="objects" class="section objects-section"><div class="container"><div class="section-head"><div><p class="eyebrow">ЗА ТИПОМ ПРИМІЩЕННЯ</p><h2>Який об’єкт<br><em>плануєте облаштувати?</em></h2></div><p>Квартири, приватні будинки та приміщення для бізнесу. Оберіть ваш об’єкт, щоб переглянути напрямок робіт і надіслати запит на кошторис.</p></div><div class="service-grid object-grid">${cardsFor(objectServices)}</div></div></section><section id="services" class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">ЗА ВИДОМ РОБІТ</p><h2>Окремий етап<br><em>вашого ремонту.</em></h2></div><p>Демонтаж, підготовка, монтаж та оздоблення. Кожен напрямок має власну сторінку й запит на кошторис.</p></div><div class="service-grid work-grid">${cardsFor(workServices)}</div></div></section>${companySection()}<section class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">ВІД ЗАДУМУ ДО РЕЗУЛЬТАТУ</p><h2>Зрозуміло<br><em>на кожному кроці.</em></h2></div></div>${steps}</div></section>${workingTerms()}<section class="section cost-section"><div class="container cost-grid"><div><p class="eyebrow">ПРО БЮДЖЕТ БЕЗ ЗАГАДОК</p><h2>Скільки коштує<br><em>ваш ремонт?</em></h2><p>Одна ціна за квадратний метр не описує кожен об’єкт. Для розрахунку потрібні конкретні умови.</p><a href="/koshtorys/" class="button primary">Запитати розрахунок →</a></div><div class="cost-list"><article><span>01</span><h3>Стан і площа</h3><p>Новобудова, вторинне житло чи приміщення після демонтажу.</p></article><article><span>02</span><h3>Склад робіт</h3><p>Окремий етап, кілька кімнат або комплексний ремонт.</p></article><article><span>03</span><h3>Матеріали та фініш</h3><p>Рішення, які визначають вигляд, підготовку та бюджет.</p></article></div></div></section><section class="section"><div class="container faq-layout"><div><p class="eyebrow">ПЕРЕД ПОЧАТКОМ</p><h2>Є запитання?<br><em>Це нормально.</em></h2></div><div class="faq">${workingFaq()}<details><summary>Чи можна замовити лише частину робіт?</summary><p>Таку можливість обговорюємо індивідуально. Оберіть потрібний напрямок або опишіть задачу в заявці.</p></details><details><summary>Чи є фіксована ціна ремонту?</summary><p>Підсумковий розрахунок залежить від стану об’єкта, обсягу й матеріалів. Після замірів погоджуємо перелік, обсяг і ціни робіт та фіксуємо їх у кошторисі. Додаткові роботи виконуємо тільки після вашого погодження.</p></details><details><summary>Що потрібно для першої розмови?</summary><p>Площа, район, опис поточного стану та бажаних змін. План і фото допоможуть уточнити задачу.</p></details><details><summary>Чи працюєте за межами Хмельницького?</summary><p>Можливість виїзду в область, логістику та умови уточнюйте під час звернення.</p></details></div></div></section>`;
 }
 export function renderHome(services,projects=[],settings={}){const photo=homePhoto(projects,settings);return layout({title:homeSeo.title,description:homeSeo.description,content:home(services,projects,settings)+seoBlock(homeSeo),showInstagram:true,preloadImage:photo,image:photo,imageAlt:photo?(safePhoto(settings.hero)?'Фото об’єкта Омегабуд':projects[0].title):undefined},services);}
-export function renderService(s, services,projects=[],showBankProject=false){
+export function renderService(s, services,projects=[],showBankProject=false,relatedResidentialProject=null){
+ const isApartment=s.id==='remont-kvartyr';
  const isScreed=s.id==='napivsukha-stiazhka';
  const details=Object.hasOwn(serviceDetails,s.id)?serviceDetails[s.id]:null;
  const path=`/posluhy/${s.id}/`;
@@ -44,7 +45,8 @@ export function renderService(s, services,projects=[],showBankProject=false){
  const related=details
   ?details.related.map(id=>services.find(item=>item.id===id)).filter(Boolean)
   :services.filter(item=>item.id!==s.id);
- const portfolioLink=isScreed?'#screed-photos':projects.length?'#works':'';
+ const portfolioLink=isScreed?'#screed-photos':projects.length?'#works':relatedResidentialProject?'#related-residential-work':'';
+ const seoContent=serviceSeo[s.id]?seoBlock(seo):'';
  const questions=details?[...s.questions,[details.question,details.answer]]:s.questions;
  const content=`
   <div class="container breadcrumbs"><a href="/">Головна</a><span>/</span><a href="/#${s.group==='object'?'objects':'services'}">${s.group==='object'?'Об’єкти':'Види робіт'}</a><span>/</span><span>${esc(s.short)}</span></div>
@@ -56,7 +58,7 @@ export function renderService(s, services,projects=[],showBankProject=false){
      <p class="hero-sub">${esc(s.lead)}</p>
      <div class="hero-actions">
       <a href="${quoteUrl}" class="button primary" data-track="cta_click">Запитати розрахунок</a>
-      ${portfolioLink?`<a href="${portfolioLink}" class="button outline">Переглянути роботи</a>`:'<a href="tel:+380979623063" class="button outline" data-track="phone_click">Зателефонувати</a>'}
+      ${portfolioLink?`<a href="${portfolioLink}" class="button outline">${relatedResidentialProject&&!projects.length?'Приклад оздоблення житла':'Переглянути роботи'}</a>`:'<a href="tel:+380979623063" class="button outline" data-track="phone_click">Зателефонувати</a>'}
      </div>
     </div>
     ${photo?`<figure class="service-photo"><img src="${esc(photo)}" alt="${esc(photoAlt)}" width="1200" height="800" fetchpriority="high"><figcaption>${featured?`<a href="${projectPath(featured)}">${esc(featured.title)}</a>`:'SUPER POL PLUS · МЕХАНІЗОВАНА СТЯЖКА'}</figcaption></figure>`:
@@ -70,10 +72,12 @@ export function renderService(s, services,projects=[],showBankProject=false){
     <ol class="include-list">${s.includes.map((item,i)=>`<li><span>0${i+1}</span>${esc(item)}</li>`).join('')}</ol>
    </div>
   </section>
+  ${isApartment?seoContent:''}
   ${isScreed?screedGallery(showBankProject)+screedInstagram():''}
   <section class="section portfolio-section" id="works"${projects.length?'':' hidden'}>
    <div class="container"><h2>Фото виконаних робіт</h2><div class="portfolio-grid" id="portfolio-grid">${renderProjectCards(projects,workLabels)}</div></div>
   </section>
+  ${relatedResidentialProject&&!projects.length?`<section class="section related" id="related-residential-work"><div class="container"><h2>Приклад внутрішнього оздоблення житла</h2><p>У приватному будинку в Дендропарковому виконали плиточні, гіпсокартонні та малярні роботи. На сторінці об’єкта є фото монтажу стель і облицювання санвузлів.</p><a class="text-link" href="${esc(projectPath(relatedResidentialProject))}">Оздоблення будинку в Дендропарковому →</a></div></section>`:''}
   <section class="section cost-section">
    <div class="container detail-grid">
     <div><h2>${isScreed?'Індивідуальний розрахунок стяжки':'Індивідуальний розрахунок робіт'}</h2><p>${esc(s.price)}</p></div>
@@ -94,7 +98,7 @@ export function renderService(s, services,projects=[],showBankProject=false){
   </section>
   ${related.length?`<section class="section related"><div class="container"><h2>Пов’язані послуги</h2><div class="related-links">${related.map(item=>`<a href="/posluhy/${item.id}/">${esc(item.name)}</a>`).join('')}</div></div></section>`:''}
  `;
- return layout({title:seo.title,description:seo.description,path,content:content+(serviceSeo[s.id]?seoBlock(seo):''),service:s,image:photo,imageAlt:photoAlt},services);
+ return layout({title:seo.title,description:seo.description,path,content:content+(isApartment?'':seoContent),service:s,image:photo,imageAlt:photoAlt},services);
 }
 
 export function renderQuote(services){return layout({title:'Запит на кошторис ремонту у Хмельницькому | Омегабуд',description:'Опишіть потрібні роботи, площу й район, прикріпіть план або фото та надішліть заявку на попередній кошторис ремонту в Омегабуд.',path:'/koshtorys/',hideForm:true,content:quoteForm(services)},services);}
