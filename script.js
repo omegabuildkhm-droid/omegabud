@@ -1,9 +1,54 @@
 import '/assets/photo-viewer.js';
-import {renderProjectCards} from '/assets/project-cards.js';
+import {renderProjectCards,heroSlides} from '/assets/project-cards.js';
 import {serviceNames,objectTypeLabels,workTypeLabels,normalizeProject,matchesService,matchesProjectFilters,photosForWork,projectWorkTypes} from '/assets/catalog.js';
 (()=>{
 const api='/.netlify/functions/site-api';
 const qs=s=>document.querySelector(s);
+const heroGallery=qs('#hero-gallery');
+let heroReady=false;
+function startHeroGallery(slides){
+ if(!heroGallery||heroReady||!slides.length)return;
+ heroReady=true;
+ const image=qs('#hero-photo'),controls=heroGallery.querySelector('.hero-gallery-controls');
+ function display(slide){
+  if(image.getAttribute('src')!==slide.src)image.src=slide.src;
+  image.alt=slide.alt;
+  qs('#hero-caption').textContent='ОБ’ЄКТ ОМЕГАБУД · ФОТО РОБІТ';
+ }
+ display(slides[0]);
+ if(slides.length<2)return;
+ const pause=controls.querySelector('[data-hero-pause]');
+ const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let index=0,timer,loading=false,paused=motion.matches;
+ function schedule(){
+  clearTimeout(timer);
+  if(!paused&&!document.hidden)timer=setTimeout(next,6000);
+ }
+ async function next(){
+  if(loading)return;
+  clearTimeout(timer);
+  loading=true;
+  index=(index+1)%slides.length;
+  const slide=slides[index],preload=new Image();
+  preload.src=slide.src;
+  try{await preload.decode();display(slide);}
+  catch{/* Keep the last working cover visible. */}
+  finally{loading=false;schedule();}
+ }
+ function setPaused(value){
+  paused=value;
+  pause.textContent=paused?'Відтворити':'Пауза';
+  pause.setAttribute('aria-label',paused?'Відновити зміну фото':'Призупинити зміну фото');
+  schedule();
+ }
+ pause.addEventListener('click',()=>setPaused(!paused));
+ controls.querySelector('[data-hero-next]').addEventListener('click',next);
+ document.addEventListener('visibilitychange',schedule);
+ motion.addEventListener('change',event=>{if(event.matches)setPaused(true);});
+ controls.hidden=false;
+ setPaused(paused);
+}
+if(heroGallery)startHeroGallery(JSON.parse(heroGallery.dataset.slides));
 const menu=qs('.menu-toggle'),nav=qs('#main-nav');
 function closeMenu(){nav?.classList.remove('open');menu?.setAttribute('aria-expanded','false');menu?.setAttribute('aria-label','Відкрити меню');}
 menu?.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Закрити меню':'Відкрити меню');});nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav?.classList.contains('open')){closeMenu();menu.focus();}});
@@ -68,7 +113,7 @@ function renderProjects(){
 }
 qs('#portfolio-object-filter')?.addEventListener('change',renderProjects);qs('#portfolio-work-filter')?.addEventListener('change',renderProjects);
 qs('#portfolio-reset')?.addEventListener('click',()=>{qs('#portfolio-object-filter').value='all';qs('#portfolio-work-filter').value='all';renderProjects();});
-fetch(api+'?action=public').then(async r=>{if(!r.ok)throw new Error('content');return r.json()}).then(data=>{Object.assign(workTypeLabels,data.workTypes||{});projects=(data.projects||[]).filter(p=>p.published&&p.photos?.length&&p.photos.every(mediaUrl)).map(project=>normalizeProject(project));document.querySelectorAll('.object-grid .service-card').forEach(card=>{const project=projects.find(p=>matchesService(p,card.dataset.service));const slot=card.querySelector('.object-card-photo');if(!slot||!project)return;const image=document.createElement('img');image.src=project.photos[0];image.alt=project.title;image.loading='lazy';image.decoding='async';image.width=640;image.height=480;slot.append(image);slot.hidden=false;});if(document.body.dataset.service)projects=projects.filter(p=>matchesService(p,document.body.dataset.service)&&(!Object.hasOwn(workTypeLabels,document.body.dataset.service)||photosForWork(p,document.body.dataset.service).length));if(projects.length){document.querySelectorAll('[data-work-link]').forEach(x=>x.hidden=false);qs('#works')?.removeAttribute('hidden');renderProjects();}const s=data.settings||{};if(qs('#hero-title')&&s.headline)qs('#hero-title').textContent=s.headline;if(qs('#hero-description')&&s.description)qs('#hero-description').textContent=s.description;const photo=s.hero||(projects[0]?.photos[0]);if(qs('#hero-photo')&&mediaUrl(photo)){if(qs('#hero-photo').getAttribute('src')!==photo)qs('#hero-photo').src=photo;qs('#hero-photo').alt=s.hero?'Фото об’єкта Омегабуд':projects[0].title;qs('#hero-caption').textContent='ОБ’ЄКТ ОМЕГАБУД · ФОТО РОБІТ';}gaId=s.gaId||'';loadGa();}).catch(()=>{/* Core services and contacts remain available without portfolio data. */});
+fetch(api+'?action=public').then(async r=>{if(!r.ok)throw new Error('content');return r.json()}).then(data=>{Object.assign(workTypeLabels,data.workTypes||{});projects=(data.projects||[]).filter(p=>p.published&&p.photos?.length&&p.photos.every(mediaUrl)).map(project=>normalizeProject(project));document.querySelectorAll('.object-grid .service-card').forEach(card=>{const project=projects.find(p=>matchesService(p,card.dataset.service));const slot=card.querySelector('.object-card-photo');if(!slot||!project)return;const image=document.createElement('img');image.src=project.photos[0];image.alt=project.title;image.loading='lazy';image.decoding='async';image.width=640;image.height=480;slot.append(image);slot.hidden=false;});if(document.body.dataset.service)projects=projects.filter(p=>matchesService(p,document.body.dataset.service)&&(!Object.hasOwn(workTypeLabels,document.body.dataset.service)||photosForWork(p,document.body.dataset.service).length));if(projects.length){document.querySelectorAll('[data-work-link]').forEach(x=>x.hidden=false);qs('#works')?.removeAttribute('hidden');renderProjects();}const s=data.settings||{};if(qs('#hero-title')&&s.headline)qs('#hero-title').textContent=s.headline;if(qs('#hero-description')&&s.description)qs('#hero-description').textContent=s.description;startHeroGallery(heroSlides(projects,s.hero));gaId=s.gaId||'';loadGa();}).catch(()=>{/* Core services and contacts remain available without portfolio data. */});
 startAnalytics();
 })();
 

@@ -9,6 +9,14 @@ const slugs={
 };
 export const projectPath=p=>'/obiekty/'+(slugs[p.id]||encodeURIComponent(p.id))+'/';
 export const safePhoto=url=>/^\/\.netlify\/functions\/site-api\?action=media&id=[a-f0-9-]{36}\.(jpg|png|webp)$/.test(url||'');
+export function heroSlides(projects, preferred) {
+ const covers=projects.filter(project=>project.published!==false&&safePhoto(project.photos?.[0]))
+  .map(project=>({src:project.photos[0],alt:project.title||'Фото об’єкта Омегабуд'}));
+ const first=covers.findIndex(cover=>cover.src===preferred);
+ if(first>0) covers.unshift(...covers.splice(first,1));
+ if(!covers.length&&safePhoto(preferred)) covers.push({src:preferred,alt:'Фото об’єкта Омегабуд'});
+ return covers;
+}
 export function projectExcerpt(project){
  const text=String(project.summary||project.description||'').replace(/\s+/g,' ').trim();
  const sentences=text.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[];

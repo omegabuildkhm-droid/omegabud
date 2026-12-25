@@ -111,3 +111,7 @@
 }
 
 #quote-screed[hidden]{display:none}
+.hero-gallery-controls:not([hidden]){display:flex;position:absolute;top:20px;right:20px;gap:4px}
+.hero-gallery-controls button{min-height:44px;min-width:44px;padding:6px 8px;border:0;border-radius:4px;background:#fdfcf8;color:var(--ink);font:12px Arial;cursor:pointer}
+.hero-gallery-controls button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:600px){.hero-gallery-controls:not([hidden]){top:10px;right:10px}.hero-image:has(.hero-gallery-controls:not([hidden])) figcaption{top:65px;left:10px}}
