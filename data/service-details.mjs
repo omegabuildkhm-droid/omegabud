@@ -18,7 +18,7 @@ export const serviceDetails = {
   brief: ['Фото при денному освітленні й стан старого покриття', 'Площа стін та стель, висота й кількість укосів', 'Бажаний фініш: колір, ступінь блиску або оновлення покриття'],
   question: 'Чи можна лише перефарбувати стіни?',
   answer: 'Після огляду визначимо, чи достатньо локально підготувати поверхню. Якщо стара фарба відшаровується або є тріщини, спочатку погоджуємо відновлення цих ділянок.',
-  related: ['mashynna-shtukaturka', 'hipsokartonni-roboty', 'remont-ofisiv']
+  related: ['mashynna-shtukaturka', 'hipsokartonni-roboty', 'remont-ofisiv', 'remont-kvartyr']
  },
  'plytkovi-roboty': {
   scope: 'Укладання плитки та керамограніту',
@@ -32,7 +32,7 @@ export const serviceDetails = {
   brief: ['План із розмірами та висотою', 'Місця дверей, люків, світильників і вентиляції', 'Що кріпитиметься на конструкції та яке оздоблення потрібне'],
   question: 'Що погодити перед монтажем стелі з гіпсокартону?',
   answer: 'Висоту стелі, тип освітлення, виходи вентиляції та доступ до комунікацій. Якщо потрібні трекові світильники або ревізійний люк, їх розташування враховуємо під час планування каркаса.',
-  related: ['maliarni-roboty', 'elektromontazhni-roboty', 'remont-budynkiv']
+  related: ['maliarni-roboty', 'elektromontazhni-roboty', 'remont-budynkiv', 'remont-kvartyr']
  },
  'muruvalni-roboty': {
   scope: 'Мурування стін і перегородок із цегли та блоків',
