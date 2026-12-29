@@ -17,6 +17,7 @@ const stories={
     ]
   },
   "e7457be4-7dbb-4be9-9502-3e46efe1b00c": {
+    "keepWhenDescriptionMatches": true,
     "updatedAt": "2026-12-24T07:18:39.608Z",
     "description": "У двокімнатній квартирі на вул. Подільській, 58 у Хмельницькому виконали перший етап ремонту. Перетягнули газоблокові перегородки клейовою сумішшю з армуванням сіткою. Оштукатурили стіни та укоси.\n\nРемонт триває. Далі заплановано решту робіт у межах комплексного ремонту квартири під ключ.",
     "title": "Ремонт квартири на Подільській, 58 у Хмельницькому | Омегабуд",
@@ -182,5 +183,5 @@ export function projectStory(project){
  const story=project.id==='6c59e9eb-23fb-4b84-9b17-9ed5a93b6687'&&project.updatedAt===heatingStory.updatedAt
   ?heatingStory
   :stories[project.id];
- return story?.updatedAt===project.updatedAt && story.description===project.description ? story : null;
+ return story&&story.description===project.description&&(story.keepWhenDescriptionMatches||story.updatedAt===project.updatedAt)?story:null;
 }

@@ -49,6 +49,13 @@ export function renderService(s, services,projects=[],showBankProject=false,rela
   :services.filter(item=>item.id!==s.id);
  const portfolioLink=isScreed?'#screed-photos':projects.length?'#works':relatedResidentialProject?'#related-residential-work':'';
  const seoContent=serviceSeo[s.id]?seoBlock(seo):'';
+ const gallery=`<section class="section portfolio-section" id="works"${projects.length?'':' hidden'}>
+  <div class="container">
+   <h2>${isApartment?'Реальні об’єкти ремонту квартир':'Фото виконаних робіт'}</h2>
+   <div class="portfolio-grid" id="portfolio-grid">${renderProjectCards(projects,workLabels)}</div>
+   ${isApartment?'<p><a class="text-link" href="'+quoteUrl+'" data-track="cta_click">Обговорити ремонт моєї квартири →</a></p>':''}
+  </div>
+ </section>`;
  const questions=details?[...s.questions,[details.question,details.answer]]:s.questions;
  const content=`
   <div class="container breadcrumbs"><a href="/">Головна</a><span>/</span><a href="/#${s.group==='object'?'objects':'services'}">${s.group==='object'?'Об’єкти':'Види робіт'}</a><span>/</span><span>${esc(s.short)}</span></div>
@@ -67,6 +74,7 @@ export function renderService(s, services,projects=[],showBankProject=false,rela
      `<div class="service-statement"><span>OMEGABUD</span><h2>${esc(s.title)}</h2><p>Починаємо з деталей вашого об’єкта.</p></div>`}
    </div>
   </section>
+  ${isApartment?gallery:''}
   ${isScreed?screedOverview():''}
   <section class="section">
    <div class="container detail-grid">
@@ -76,13 +84,11 @@ export function renderService(s, services,projects=[],showBankProject=false,rela
   </section>
   ${isApartment?seoContent:''}
   ${isScreed?screedGallery(showBankProject)+screedInstagram():''}
-  <section class="section portfolio-section" id="works"${projects.length?'':' hidden'}>
-   <div class="container"><h2>Фото виконаних робіт</h2><div class="portfolio-grid" id="portfolio-grid">${renderProjectCards(projects,workLabels)}</div></div>
-  </section>
+  ${isApartment?'':gallery}
   ${relatedResidentialProject&&!projects.length?`<section class="section related" id="related-residential-work"><div class="container"><h2>Приклад внутрішнього оздоблення житла</h2><p>У приватному будинку в Дендропарковому виконали плиточні, гіпсокартонні та малярні роботи. На сторінці об’єкта є фото монтажу стель і облицювання санвузлів.</p><a class="text-link" href="${esc(projectPath(relatedResidentialProject))}">Оздоблення будинку в Дендропарковому →</a></div></section>`:''}
   <section class="section cost-section">
    <div class="container detail-grid">
-    <div><h2>${isScreed?'Індивідуальний розрахунок стяжки':'Індивідуальний розрахунок робіт'}</h2><p>${esc(s.price)}</p></div>
+    <div><h2>${isApartment?'Від чого залежить вартість ремонту квартири':isScreed?'Індивідуальний розрахунок стяжки':'Індивідуальний розрахунок робіт'}</h2><p>${esc(s.price)}</p></div>
     <div class="prepare-card"><h3>Що додати до заявки</h3>
      ${details?`<ul>${details.brief.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:`<p>${esc(s.prepare)}</p>`}
      <a href="${quoteUrl}" class="text-link" data-track="cta_click">Запитати розрахунок</a>
