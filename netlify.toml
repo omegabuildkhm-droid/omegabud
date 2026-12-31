@@ -9,6 +9,7 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEAMEORIGIN"
     X-Frame-Options = "SAMEORIGIN"
 [[headers]]
   for = "/admin/*"
@@ -27,4 +28,11 @@
   from = "http://tiny-truffle-95ce1a.netlify.app/*"
   to = "https://omegabud.km.ua/:splat"
   status = 301
+  force = true
+
+# Serve the existing SVG favicon for clients that request the legacy ICO path.
+[[redirects]]
+  from = "/favicon.ico"
+  to = "/assets/favicon.svg"
+  status = 200
   force = true
